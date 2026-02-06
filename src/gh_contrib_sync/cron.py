@@ -65,7 +65,7 @@ def save_last_sync_time(dt: datetime) -> None:
 def get_next_sync_time(interval: int) -> datetime:
     """
     Calculate next sync time based on fixed intervals from midnight.
-    E.g., interval=10800 (3h) -> syncs at 00:00, 03:00, 06:00, 09:00, ...
+    E.g., interval=7200 (2h) -> syncs at 00:00, 02:00, 04:00, 06:00, ...
     """
     now = datetime.now()
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -138,7 +138,7 @@ def run_sync() -> bool:
 
 def main():
     # Get interval from environment (default: 3 hours)
-    interval = int(os.environ.get("SYNC_INTERVAL", 10800))
+    interval = int(os.environ.get("SYNC_INTERVAL", 7200))
 
     logger.info("=" * 60)
     logger.info("gh-contrib-sync cron daemon started")

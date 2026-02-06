@@ -172,7 +172,7 @@ TZ=Europe/Berlin
 docker compose --profile daemon up -d cron
 
 # Custom interval (in seconds)
-SYNC_INTERVAL=10800 docker compose --profile daemon up -d cron
+SYNC_INTERVAL=7200 docker compose --profile daemon up -d cron
 
 # View logs
 docker compose logs -f cron
