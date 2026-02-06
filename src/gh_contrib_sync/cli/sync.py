@@ -10,6 +10,7 @@ from rich.table import Table
 
 from ..config import Config
 from ..git import GitOperations
+from ..queue import SyncQueue
 from ..state import SyncState
 from ..sync import SyncService
 
@@ -30,12 +31,13 @@ def _get_config_or_exit() -> Config:
     return config
 
 
-def _get_services(config: Config) -> tuple[SyncState, GitOperations, SyncService]:
+def _get_services(config: Config) -> tuple[SyncState, GitOperations, SyncQueue, SyncService]:
     """Get initialized services."""
     state = SyncState(config.state_file)
     git = GitOperations(config)
-    sync_service = SyncService(config, state, git, console)
-    return state, git, sync_service
+    queue = SyncQueue(config.queue_file)
+    sync_service = SyncService(config, state, git, queue, console)
+    return state, git, queue, sync_service
 
 
 def pull():
@@ -80,7 +82,7 @@ def sync(
         console.print("[red]No repos tracked. Add repos first.[/red]")
         raise typer.Exit(1)
 
-    state, git, sync_service = _get_services(config)
+    state, git, queue, sync_service = _get_services(config)
 
     if state.last_sync is None:
         console.print("[yellow]No previous sync. Run 'backfill' first.[/yellow]")
@@ -116,7 +118,7 @@ def backfill(
         console.print("[red]Invalid date format. Use YYYY-MM-DD[/red]")
         raise typer.Exit(1)
 
-    state, git, sync_service = _get_services(config)
+    state, git, queue, sync_service = _get_services(config)
 
     # Show preview
     all_contributions = sync_service.scan_all_repos(since=until_date, until=datetime.now())
@@ -145,6 +147,7 @@ def status():
     config.load()
 
     state = SyncState(config.state_file)
+    queue = SyncQueue(config.queue_file)
 
     console.print("[bold]Configuration[/bold]")
 
@@ -168,6 +171,10 @@ def status():
         console.print(f"Last sync: [cyan]{state.last_sync}[/cyan]")
     else:
         console.print("No sync performed yet")
+
+    console.print("\n[bold]Queue Status[/bold]")
+    console.print(f"Queued commits: [cyan]{queue.size()}[/cyan]")
+    console.print(f"Pushed today: [cyan]{state.get_today_push_count()}[/cyan]/{config.max_commits_per_day}")
 
     console.print(f"\nConfig dir: [dim]{config.config_dir}[/dim]")
 

@@ -6,7 +6,9 @@ from rich.console import Console
 
 from ..config import Config
 from ..git import GitOperations
+from ..queue import SyncQueue
 from ..state import SyncState
+from .queue import queue_app
 from .repo import repo_app
 from .setup import setup
 from .sync import backfill, backref, pull, reset, status, sync
@@ -52,5 +54,6 @@ app.command()(reset)
 
 # Register sub-apps
 app.add_typer(repo_app, name="repo")
+app.add_typer(queue_app, name="queue")
 
 __all__ = ["app", "console", "get_services", "get_config_or_exit"]

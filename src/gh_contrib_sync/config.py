@@ -46,6 +46,7 @@ class Config:
         self.config_dir = config_dir or get_default_config_dir()
         self.config_file = self.config_dir / "config.json"
         self.state_file = self.config_dir / "state.json"
+        self.queue_file = self.config_dir / "queue.json"
         self.repos_dir = self.config_dir / "repos"
         self.target_repo_dir = self.config_dir / "target-repo"
         self._data: dict = {}
@@ -186,3 +187,38 @@ class Config:
     def get_target_repo_url(self) -> str:
         """Get the full target repo URL with token."""
         return f"https://{self.gh_token}@github.com/{self.target_repo}.git"
+
+    # Queue settings
+
+    @property
+    def max_commits_per_day(self) -> int:
+        """Maximum commits to push per day."""
+        self._ensure_loaded()
+        return self._data.get("max_commits_per_day", 100)
+
+    @max_commits_per_day.setter
+    def max_commits_per_day(self, value: int) -> None:
+        self._ensure_loaded()
+        self._data["max_commits_per_day"] = value
+
+    @property
+    def batch_size_min(self) -> int:
+        """Minimum batch size for queue processing."""
+        self._ensure_loaded()
+        return self._data.get("batch_size_min", 25)
+
+    @batch_size_min.setter
+    def batch_size_min(self, value: int) -> None:
+        self._ensure_loaded()
+        self._data["batch_size_min"] = value
+
+    @property
+    def batch_size_max(self) -> int:
+        """Maximum batch size for queue processing."""
+        self._ensure_loaded()
+        return self._data.get("batch_size_max", 35)
+
+    @batch_size_max.setter
+    def batch_size_max(self, value: int) -> None:
+        self._ensure_loaded()
+        self._data["batch_size_max"] = value

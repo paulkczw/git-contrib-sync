@@ -4,6 +4,7 @@ Cron-like sync daemon for gh-contrib-sync.
 Runs sync at regular intervals based on real time, not sleep duration.
 """
 import logging
+import os
 import subprocess
 import sys
 import time
@@ -102,8 +103,20 @@ def run_sync() -> bool:
     start_time = time.time()
 
     try:
+        # First, scan for new commits and add to queue
         result = subprocess.run(
             [sys.executable, "-m", "gh_contrib_sync", "sync"],
+            capture_output=False,
+            text=True,
+        )
+
+        if result.returncode != 0:
+            logger.error(f"Sync failed with exit code {result.returncode}")
+            return False
+
+        # Then process the queue
+        result = subprocess.run(
+            [sys.executable, "-m", "gh_contrib_sync", "queue", "process"],
             capture_output=False,
             text=True,
         )
@@ -111,11 +124,11 @@ def run_sync() -> bool:
         duration = time.time() - start_time
 
         if result.returncode == 0:
-            logger.info(f"Sync completed successfully in {format_duration(int(duration))}")
+            logger.info(f"Queue processed successfully in {format_duration(int(duration))}")
             save_last_sync_time(datetime.now())
             return True
         else:
-            logger.error(f"Sync failed with exit code {result.returncode}")
+            logger.error(f"Queue process failed with exit code {result.returncode}")
             return False
 
     except Exception as e:
