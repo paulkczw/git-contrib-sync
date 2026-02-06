@@ -4,12 +4,12 @@ Cron-like sync daemon for gh-contrib-sync.
 Runs sync at regular intervals based on real time, not sleep duration.
 """
 import logging
-import os
 import subprocess
 import sys
 import time
 from datetime import datetime, timedelta
-from pathlib import Path
+
+from .config import get_default_config_dir
 
 # Configure logging
 logging.basicConfig(
@@ -21,7 +21,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # State file to track last sync time (persists across restarts)
-STATE_DIR = Path(os.environ.get("GH_CONTRIB_SYNC_CONFIG", Path.home() / ".config" / "gh-contrib-sync"))
+STATE_DIR = get_default_config_dir()
 CRON_STATE_FILE = STATE_DIR / "cron_state.txt"
 
 

@@ -1,3 +1,4 @@
 data
 .venv
 build.sh
+.idea
