@@ -1,0 +1,23 @@
+[project]
+name = "gh-contrib-sync"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "paulkczw",email = "paul+development@kczw.de"}
+]
+requires-python = ">=3.12"
+dependencies = [
+    "typer[all]>=0.9.0",
+    "httpx>=0.25.0",
+    "rich>=13.0.0",
+]
+
+[project.scripts]
+gh-contrib-sync = "gh_contrib_sync:app"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [{include = "gh_contrib_sync", from = "src"}]
