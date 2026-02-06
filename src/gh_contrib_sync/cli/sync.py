@@ -10,6 +10,7 @@ from rich.table import Table
 
 from ..config import Config
 from ..git import GitOperations
+from ..github import GitHubAPI
 from ..queue import SyncQueue
 from ..state import SyncState
 from ..sync import SyncService
@@ -288,3 +289,162 @@ def reset(
     console.print("[green]\u2713[/green] Reset sync state")
 
     console.print("\nYou can now run [cyan]backfill[/cyan] again.")
+
+
+def check(
+    commit: str = typer.Argument(..., help="Original commit hash to check"),
+    repo_url: str = typer.Option(
+        None,
+        "--repo",
+        "-r",
+        help="Source repo URL (auto-detect if not specified)",
+    ),
+):
+    """
+    Check if a synced commit counts as a GitHub contribution.
+
+    Takes an original commit hash, finds the corresponding sync commit,
+    and checks via GitHub API if it's counted as a contribution.
+    """
+    config = _get_config_or_exit()
+
+    if not config.repos:
+        console.print("[red]No repos tracked.[/red]")
+        raise typer.Exit(1)
+
+    git = GitOperations(config)
+    github = GitHubAPI(config.gh_token)
+
+    # Parse target repo
+    target_parts = config.target_repo.split("/")
+    if len(target_parts) != 2:
+        console.print(f"[red]Invalid target repo format: {config.target_repo}[/red]")
+        raise typer.Exit(1)
+
+    target_owner, target_repo = target_parts
+
+    console.print(f"Checking commit: [cyan]{commit}[/cyan]\n")
+
+    # Step 1: Find the original commit and its repo
+    found_repo = None
+    found_commit_details = None
+
+    repos_to_check = [repo_url] if repo_url else config.repos
+
+    for url in repos_to_check:
+        repo_path = config.get_repo_local_path(url)
+        if not repo_path.exists():
+            continue
+
+        # Check if commit exists in this repo
+        details = git.get_commit_details(repo_path, commit)
+        if details:
+            found_repo = url
+            found_commit_details = details
+            break
+
+    if not found_repo:
+        console.print(f"[red]Commit not found in tracked repos.[/red]")
+        if not repo_url:
+            console.print("Try specifying the repo with --repo")
+        raise typer.Exit(1)
+
+    console.print(f"[green]\u2713[/green] Found in: {found_repo}")
+    console.print(f"  Date: {found_commit_details['date']}")
+    console.print(f"  Author: {found_commit_details['author_name']} <{found_commit_details['author_email']}>")
+    console.print(f"  Subject: {found_commit_details['subject']}\n")
+
+    # Step 2: Calculate the anonymized hashes
+    repo_hash = config.get_repo_hash(found_repo)
+    commit_hash = config.get_commit_hash(commit)
+
+    console.print(f"Sync reference: [cyan]{repo_hash}:{commit_hash}[/cyan]")
+
+    # Step 3: Find the sync commit in target repo
+    target_path = config.target_repo_dir
+
+    if not target_path.exists():
+        console.print("[yellow]Target repo not cloned locally.[/yellow]")
+        console.print("Checking directly on GitHub...\n")
+        sync_commit_sha = None
+    else:
+        # Search for the sync commit
+        import subprocess
+
+        result = subprocess.run(
+            [
+                "git", "log", "--all",
+                f"--grep=sync({config.instance_name}): {repo_hash} {commit_hash}",
+                "--format=%H",
+            ],
+            cwd=target_path,
+            capture_output=True,
+            text=True,
+        )
+
+        sync_commits = [line for line in result.stdout.strip().split("\n") if line]
+
+        if sync_commits:
+            sync_commit_sha = sync_commits[0]
+            console.print(f"[green]\u2713[/green] Sync commit: {sync_commit_sha[:12]}\n")
+        else:
+            console.print("[yellow]Sync commit not found locally.[/yellow]")
+            console.print("This commit may not have been synced yet.\n")
+
+            # Check if it's in the queue
+            queue = SyncQueue(config.queue_file)
+            if queue.size() > 0:
+                console.print(f"Queue has {queue.size()} pending commits.")
+            raise typer.Exit(0)
+
+    # Step 4: Check on GitHub
+    console.print("[bold]Checking GitHub contribution status...[/bold]\n")
+
+    if sync_commit_sha:
+        result = github.check_commit_contribution(target_owner, target_repo, sync_commit_sha)
+    else:
+        # Try to find on GitHub directly by searching
+        console.print("[yellow]Cannot check without local sync commit.[/yellow]")
+        raise typer.Exit(0)
+
+    # Display results
+    table = Table(title="Contribution Check Result")
+    table.add_column("Check", style="cyan")
+    table.add_column("Status")
+    table.add_column("Details")
+
+    # Commit found
+    if result["found"]:
+        table.add_row("Commit exists", "[green]\u2713[/green]", sync_commit_sha[:12])
+    else:
+        table.add_row("Commit exists", "[red]\u2717[/red]", "Not found on GitHub")
+
+    # Author linked
+    if result["author"]:
+        table.add_row("Author email", "[green]\u2713[/green]", result["author"])
+    else:
+        table.add_row("Author email", "[red]\u2717[/red]", "Unknown")
+
+    # Contribution counted
+    if result["counted"] is True:
+        table.add_row("Counted", "[green]\u2713 Yes[/green]", result["reason"])
+    elif result["counted"] is False:
+        table.add_row("Counted", "[red]\u2717 No[/red]", result["reason"])
+    else:
+        table.add_row("Counted", "[yellow]?[/yellow]", result["reason"])
+
+    console.print(table)
+
+    # Summary
+    console.print()
+    if result["counted"] is True:
+        console.print("[green]This commit is counted as a contribution![/green]")
+    elif result["counted"] is False:
+        console.print("[red]This commit is NOT counted as a contribution.[/red]")
+        console.print("\nPossible reasons:")
+        console.print("  - Email not verified in GitHub settings")
+        console.print("  - Email not associated with your GitHub account")
+        console.print("  - Commit was made to a fork (not counted until merged)")
+        console.print("  - Repository is not public or not eligible")
+    else:
+        console.print("[yellow]Could not determine contribution status.[/yellow]")
