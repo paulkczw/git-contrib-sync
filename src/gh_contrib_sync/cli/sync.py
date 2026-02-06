@@ -13,6 +13,7 @@ from ..git import GitOperations
 from ..github import GitHubAPI
 from ..queue import SyncQueue
 from ..state import SyncState
+from ..stats import RepoStats
 from ..sync import SyncService
 
 console = Console()
@@ -448,3 +449,36 @@ def check(
         console.print("  - Repository is not public or not eligible")
     else:
         console.print("[yellow]Could not determine contribution status.[/yellow]")
+
+
+def graph(
+    weeks: int = typer.Option(
+        26,
+        "--weeks",
+        "-w",
+        help="Number of weeks to show",
+    ),
+    queued: bool = typer.Option(
+        True,
+        "--queued/--no-queued",
+        help="Include queued contributions",
+    ),
+    synced: bool = typer.Option(
+        True,
+        "--synced/--no-synced",
+        help="Include synced contributions",
+    ),
+):
+    """Show contribution graph."""
+    config = _get_config_or_exit()
+
+    git = GitOperations(config)
+    queue = SyncQueue(config.queue_file)
+    stats = RepoStats(config, queue, git)
+
+    stats.render_contribution_graph(
+        weeks=weeks,
+        show_queued=queued,
+        show_synced=synced,
+        console=console,
+    )

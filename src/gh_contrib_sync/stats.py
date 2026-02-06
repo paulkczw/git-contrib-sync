@@ -227,20 +227,23 @@ class RepoStats:
     def render_contribution_graph(
         self,
         weeks: int = 52,
+        show_queued: bool = True,
+        show_synced: bool = True,
         console: Console | None = None,
     ) -> None:
-        """Render a contribution graph for queued commits."""
+        """Render a contribution graph for queued and synced commits."""
         if console is None:
             console = Console()
 
-        # Get contributions from queue
-        contributions = self.queue.get_by_date()
+        contributions: dict[str, int] = {}
 
-        # Also add synced contributions
-        synced = self.git.get_synced_hashes(self.config.target_repo_dir)
+        if show_queued:
+            for date, count in self.queue.get_by_date().items():
+                contributions[date] = contributions.get(date, 0) + count
 
-        # TODO: Would need to parse synced commit dates from target repo
-        # For now, just show queued contributions
+        if show_synced:
+            for date, count in self.git.get_synced_dates(self.config.target_repo_dir).items():
+                contributions[date] = contributions.get(date, 0) + count
 
         graph = ContributionGraph(weeks=weeks)
         graph.render(contributions, console)

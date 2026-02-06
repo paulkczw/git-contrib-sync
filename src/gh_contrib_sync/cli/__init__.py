@@ -11,7 +11,7 @@ from ..state import SyncState
 from .queue import queue_app
 from .repo import repo_app
 from .setup import setup
-from .sync import backfill, backref, check, pull, reset, status, sync
+from .sync import backfill, backref, check, graph, pull, reset, status, sync
 
 # Main app
 app = typer.Typer(help="Sync GitHub Enterprise contributions to github.com")
@@ -52,6 +52,7 @@ app.command()(status)
 app.command()(backref)
 app.command()(reset)
 app.command()(check)
+app.command()(graph)
 
 # Register sub-apps
 app.add_typer(repo_app, name="repo")

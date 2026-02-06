@@ -155,6 +155,38 @@ class GitOperations:
 
         return synced
 
+    def get_synced_dates(self, target_path: Path) -> dict[str, int]:
+        """
+        Get synced commit dates from target repo.
+        Returns {date_str: count} for already synced contributions.
+        """
+        if not target_path.exists():
+            return {}
+
+        result = subprocess.run(
+            [
+                "git",
+                "log",
+                "--all",
+                f"--grep=sync({self.config.instance_name}):",
+                "--format=%ad",
+                "--date=short",
+            ],
+            cwd=target_path,
+            capture_output=True,
+            text=True,
+        )
+
+        if result.returncode != 0:
+            return {}
+
+        by_date: dict[str, int] = {}
+        for line in result.stdout.strip().split("\n"):
+            if line:
+                by_date[line] = by_date.get(line, 0) + 1
+
+        return by_date
+
     def prepare_target_repo(self, target_path: Path) -> bool:
         """Prepare the target repository for commits."""
         repo_url = self.config.get_target_repo_url()
