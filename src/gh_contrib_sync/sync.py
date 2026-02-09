@@ -5,7 +5,6 @@ from datetime import datetime
 from typing import Callable
 
 from rich.console import Console
-from rich.progress import Progress, SpinnerColumn, TextColumn
 
 from .config import Config
 from .git import GitOperations
@@ -119,67 +118,6 @@ class SyncService:
         else:
             added = self.queue.add(commits)
             return added, 0
-
-    def create_dummy_commits(
-        self,
-        contributions: dict[str, list[CommitInfo]],
-        dry_run: bool = False,
-    ) -> tuple[int, int]:
-        """
-        Create dummy commits for contributions.
-        Returns (created_count, skipped_count).
-        """
-        if not contributions:
-            return 0, 0
-
-        target_path = self.config.target_repo_dir
-
-        with Progress(
-            SpinnerColumn(),
-            TextColumn("[progress.description]{task.description}"),
-            console=self.console,
-        ) as progress:
-            task = progress.add_task("Preparing target repo...", total=None)
-
-            if not dry_run:
-                self.git.prepare_target_repo(target_path)
-
-            progress.update(task, description="Checking already synced commits...")
-
-            synced = self.git.get_synced_hashes(target_path)
-
-            progress.update(task, description="Creating commits...")
-
-            commit_count = 0
-            skipped = 0
-
-            for date_str in sorted(contributions.keys()):
-                for info in contributions[date_str]:
-                    sync_key = f"{info.repo_hash}:{info.commit_hash}"
-                    if sync_key in synced:
-                        skipped += 1
-                        continue
-
-                    commit_msg = f"sync({self.config.instance_name}): {info.repo_hash} {info.commit_hash}"
-
-                    if not dry_run:
-                        self.git.create_commit(
-                            target_path,
-                            commit_msg,
-                            info.commit_datetime,
-                        )
-
-                    commit_count += 1
-
-                progress.update(task, description=f"Creating commits... {date_str}")
-
-            if not dry_run and commit_count > 0:
-                progress.update(task, description="Pushing to github.com...")
-                success, error = self.git.push_target_repo(target_path)
-                if not success:
-                    raise RuntimeError(f"Push failed: {error}")
-
-        return commit_count, skipped
 
     def sync(self, dry_run: bool = False) -> int:
         """
