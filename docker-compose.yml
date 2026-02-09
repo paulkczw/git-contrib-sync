@@ -5,6 +5,7 @@ services:
     volumes:
       - gh-contrib-sync-config:/root/.config/gh-contrib-sync
       - gh-contrib-sync-repos:/root/.config/gh-contrib-sync/repos
+      - ~/.ssh:/root/.ssh:ro
     environment:
       - GH_CONTRIB_SYNC_CONFIG=/root/.config/gh-contrib-sync
     # Override to run specific commands:
@@ -20,6 +21,7 @@ services:
     volumes:
       - gh-contrib-sync-config:/root/.config/gh-contrib-sync
       - gh-contrib-sync-repos:/root/.config/gh-contrib-sync/repos
+      - ~/.ssh:/root/.ssh:ro
     environment:
       - GH_CONTRIB_SYNC_CONFIG=/root/.config/gh-contrib-sync
       - SYNC_INTERVAL=${SYNC_INTERVAL:-7200}  # Default: 2 hours
