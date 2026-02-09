@@ -35,6 +35,9 @@ COPY --from=builder /app/src ./src
 # Create config directory
 RUN mkdir -p /root/.config/gh-contrib-sync
 
+# Allow git operations in mounted volumes (ownership mismatch)
+RUN git config --global safe.directory '*'
+
 # Set environment variables
 ENV PYTHONUNBUFFERED=1
 ENV GH_CONTRIB_SYNC_CONFIG=/root/.config/gh-contrib-sync
