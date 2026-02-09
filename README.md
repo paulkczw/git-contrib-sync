@@ -200,44 +200,6 @@ gh-contrib-sync backref de2fba96 f78ae7a7
 # ┃ Subject ┃ feat: add wheel spinner component        ┃
 ```
 
-## Automation
-
-### Systemd Timer (local)
-
-```ini
-# ~/.config/systemd/user/gh-contrib-sync.service
-[Unit]
-Description=GitHub Contribution Sync
-
-[Service]
-Type=oneshot
-ExecStart=%h/.local/bin/gh-contrib-sync sync
-```
-
-```ini
-# ~/.config/systemd/user/gh-contrib-sync.timer
-[Unit]
-Description=Daily GitHub Contribution Sync
-
-[Timer]
-OnCalendar=*-*-* 20:00:00
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-```
-
-```bash
-systemctl --user enable --now gh-contrib-sync.timer
-```
-
-### Cron (with Docker)
-
-```bash
-# crontab -e
-0 20 * * * cd /path/to/gh-contrib-sync && docker compose run --rm cli sync
-```
-
 ## How It Works
 
 1. **Track repos**: You add GHE repo URLs to track
@@ -253,6 +215,5 @@ systemctl --user enable --now gh-contrib-sync.timer
 - Target repo should be **private**
 - Uses bare clones (`--bare`) to save disk space
 - Commits use your verified github.com email
-- Multiple repos' commits are merged per day
 - Works with SSH or HTTPS URLs
 - Hashes are salted with instance name for privacy
