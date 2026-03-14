@@ -1,5 +1,5 @@
 """
-GitHub Contribution Sync - Sync GHE contributions to github.com
+Git Contribution Sync - Sync contributions from any git host to github.com
 """
 from .cli import app
 

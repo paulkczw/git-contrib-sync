@@ -1,5 +1,5 @@
 """
-Statistics and contribution graph for gh-contrib-sync.
+Statistics and contribution graph for git-contrib-sync.
 """
 from dataclasses import dataclass
 from datetime import datetime, timedelta

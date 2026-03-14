@@ -1,5 +1,5 @@
 """
-CLI module for gh-contrib-sync.
+CLI module for git-contrib-sync.
 """
 import typer
 from rich.console import Console
@@ -14,7 +14,7 @@ from .setup import setup
 from .sync import backfill, backref, check, graph, pull, reset, status, sync
 
 # Main app
-app = typer.Typer(help="Sync GitHub Enterprise contributions to github.com")
+app = typer.Typer(help="Sync contributions from any git host (Codeberg, GitHub, Bitbucket, ...) to github.com")
 
 # Console for output
 console = Console()
@@ -37,7 +37,7 @@ def get_config_or_exit() -> Config:
 
     if missing:
         console.print(f"[red]Missing config: {', '.join(missing)}[/red]")
-        console.print("Run [cyan]gh-contrib-sync setup[/cyan] first.")
+        console.print("Run [cyan]git-contrib-sync setup[/cyan] first.")
         raise typer.Exit(1)
 
     return config

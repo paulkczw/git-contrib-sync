@@ -33,15 +33,15 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 COPY --from=builder /app/src ./src
 
 # Create config directory
-RUN mkdir -p /root/.config/gh-contrib-sync
+RUN mkdir -p /root/.config/git-contrib-sync
 
 # Allow git operations in mounted volumes (ownership mismatch)
 RUN git config --global safe.directory '*'
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1
-ENV GH_CONTRIB_SYNC_CONFIG=/root/.config/gh-contrib-sync
+ENV GIT_CONTRIB_SYNC_CONFIG=/root/.config/git-contrib-sync
 
 # Default command
-ENTRYPOINT ["python", "-m", "gh_contrib_sync"]
+ENTRYPOINT ["python", "-m", "git_contrib_sync"]
 CMD ["--help"]

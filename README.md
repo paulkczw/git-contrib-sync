@@ -1,11 +1,13 @@
-# gh-contrib-sync
+# git-contrib-sync
 
-Sync GitHub Enterprise contribution stats to github.com by scanning local git repos and creating dummy commits with historical dates.
+Sync contribution stats from any git host to github.com by scanning local repo clones and creating dummy commits with historical dates.
+
+Works with Codeberg, self-hosted Gitea/Forgejo, GitLab, Bitbucket, GitHub instances, or any other git server.
 
 ## Features
 
-- **Repo-based**: Track specific GHE repos, not API-dependent
-- **Local scanning**: Uses `git log` - works with any git server
+- **Platform-agnostic**: Track repos from any git host (SSH or HTTPS)
+- **Repo-based**: No API dependency — uses `git log` directly
 - **Bare clones**: Minimal disk usage (no working directory)
 - **Docker support**: Run containerized with persistent volumes
 - **Incremental sync**: Only syncs new commits since last run
@@ -17,7 +19,7 @@ Sync GitHub Enterprise contribution stats to github.com by scanning local git re
 
 ```
 sync(instance): repo_hash commit_hash
-sync(mycompany): a1b2c3d4 e5f6g7h8
+sync(codeberg): a1b2c3d4 e5f6g7h8
 ```
 
 ## Quick Start
@@ -29,16 +31,18 @@ sync(mycompany): a1b2c3d4 e5f6g7h8
 poetry install
 
 # Setup
-poetry run gh-contrib-sync setup
+poetry run git-contrib-sync setup
 
-# Add repos
-poetry run gh-contrib-sync repo add git@github.company.local:org/repo.git
+# Add repos (any git host)
+poetry run git-contrib-sync repo add git@codeberg.org:user/repo.git
+poetry run git-contrib-sync repo add https://gitlab.example.com/org/repo.git
+poetry run git-contrib-sync repo add git@bitbucket.org:user/repo.git
 
 # Backfill history
-poetry run gh-contrib-sync backfill --until 2022-01-01
+poetry run git-contrib-sync backfill --until 2022-01-01
 
 # Daily sync
-poetry run gh-contrib-sync sync
+poetry run git-contrib-sync sync
 ```
 
 ### Option 2: Docker
@@ -51,7 +55,7 @@ docker compose build
 docker compose run --rm cli setup
 
 # Add repos
-docker compose run --rm cli repo add git@github.company.local:org/repo.git
+docker compose run --rm cli repo add git@codeberg.org:user/repo.git
 
 # Backfill
 docker compose run --rm cli backfill --until 2022-01-01
@@ -66,7 +70,7 @@ docker compose run --rm cli sync
 |-------------------------------------|-------------|
 | `setup`                             | Configure instance name, emails, tokens |
 | `status`                            | Show config and sync state |
-| `repo add <url>`                    | Add a GHE repo to track |
+| `repo add <url>`                    | Add a repo to track |
 | `repo remove <url>`                 | Remove a repo from tracking |
 | `repo list`                         | List all tracked repos with hashes |
 | `pull`                              | Update all tracked repos (fetch) |
@@ -81,8 +85,8 @@ docker compose run --rm cli sync
 
 | Field | Description |
 |-------|-------------|
-| `instance_name` | Name for this sync instance (e.g. company name) |
-| `git_email` | Your email in GHE commits (for filtering) |
+| `instance_name` | Name for this sync instance (e.g. `codeberg`, `work-gitlab`) |
+| `git_email` | Your email on the source git host (for commit filtering) |
 | `gh_email` | Your GitHub.com email (must be verified!) |
 | `gh_token` | GitHub.com PAT with `repo` scope |
 | `target_repo` | Target repo (e.g. `username/contrib-sync`) |
@@ -91,12 +95,12 @@ docker compose run --rm cli sync
 
 | Field | Description |
 |-------|-------------|
-| `ssh_key` | Path to SSH key for GHE access |
+| `ssh_key` | Path to SSH key for private repos |
 
 ### Config Files
 
 ```
-~/.config/gh-contrib-sync/
+~/.config/git-contrib-sync/
 ├── config.json     # Credentials, repo list
 ├── state.json      # Last sync timestamp
 ├── repos/          # Bare clones of tracked repos
@@ -113,7 +117,8 @@ docker compose run --rm cli <command> [args]
 
 # Examples
 docker compose run --rm cli setup
-docker compose run --rm cli repo add git@ghe.local:org/repo.git
+docker compose run --rm cli repo add git@codeberg.org:user/repo.git
+docker compose run --rm cli repo add git@gitea.example.com:org/repo.git
 docker compose run --rm cli backfill --until 2022-01-01
 docker compose run --rm cli sync
 docker compose run --rm cli backref a1b2c3d4 e5f6g7h8
@@ -129,14 +134,14 @@ services:
   cli:
     volumes:
       - ./data:/data
-      - ~/.ssh/ghe_automation:/root/.ssh/id_rsa:ro
+      - ~/.ssh/id_ed25519:/root/.ssh/id_rsa:ro
 ```
 
 **Option B: Environment variable**
 
 ```bash
-export SSH_PRIVATE_KEY="$(cat ~/.ssh/ghe_automation)"
-docker compose run --rm cli repo add git@ghe.local:org/repo.git
+export SSH_PRIVATE_KEY="$(cat ~/.ssh/id_ed25519)"
+docker compose run --rm cli repo add git@codeberg.org:user/repo.git
 ```
 
 **Option C: .env file**
@@ -146,14 +151,13 @@ docker compose run --rm cli repo add git@ghe.local:org/repo.git
 SSH_PRIVATE_KEY=-----BEGIN OPENSSH PRIVATE KEY-----
 ...
 -----END OPENSSH PRIVATE KEY-----
-GHE_HOST=github.mycompany.local
 ```
 
-### Custom CA Certificate (for self-signed GHE)
+### Custom CA Certificate (for self-signed certs)
 
 ```bash
 # Place your CA cert in data directory
-cp ghe-ca.crt ./data/ca-certificates/ghe-ca.crt
+cp my-ca.crt ./data/ca-certificates/my-ca.crt
 
 # It will be installed automatically on container start
 ```
@@ -186,23 +190,23 @@ docker compose --profile daemon down
 Find the original repo and commit from anonymized hashes:
 
 ```bash
-# From commit message: sync(mycompany): de2fba96 f78ae7a7
-gh-contrib-sync backref de2fba96 f78ae7a7
+# From commit message: sync(codeberg): de2fba96 f78ae7a7
+git-contrib-sync backref de2fba96 f78ae7a7
 
 # Output:
-# ✓ Repo found: git@github.local:team/project.git
+# ✓ Repo found: git@codeberg.org:user/project.git
 # ✓ Commit found!
-# 
-# ┃ Repo    ┃ git@github.local:team/project.git        ┃
+#
+# ┃ Repo    ┃ git@codeberg.org:user/project.git        ┃
 # ┃ Commit  ┃ 52753c18721144736c1901853b221251abe4782d ┃
 # ┃ Date    ┃ 2025-12-15                               ┃
-# ┃ Author  ┃ Paul <paul@company.com>                  ┃
+# ┃ Author  ┃ Paul <paul@example.com>                  ┃
 # ┃ Subject ┃ feat: add wheel spinner component        ┃
 ```
 
 ## How It Works
 
-1. **Track repos**: You add GHE repo URLs to track
+1. **Track repos**: Add repo URLs from any git host
 2. **Bare clones**: Repos are cloned as bare repos (history only)
 3. **Scan history**: `git log --author=<your-email>` finds your commits
 4. **Anonymize**: Repo URLs and commit hashes are SHA256-hashed
@@ -215,5 +219,6 @@ gh-contrib-sync backref de2fba96 f78ae7a7
 - Target repo should be **private**
 - Uses bare clones (`--bare`) to save disk space
 - Commits use your verified github.com email
-- Works with SSH or HTTPS URLs
+- Works with SSH or HTTPS URLs for any git host
 - Hashes are salted with instance name for privacy
+- You can run multiple instances (one per git host) with different `instance_name` values

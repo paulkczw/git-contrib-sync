@@ -1,5 +1,5 @@
 """
-Queue management commands for gh-contrib-sync.
+Queue management commands for git-contrib-sync.
 """
 import typer
 from rich.console import Console
@@ -134,7 +134,7 @@ def queue_process(
     missing = config.validate()
     if missing:
         console.print(f"[red]Missing config: {', '.join(missing)}[/red]")
-        console.print("Run [cyan]gh-contrib-sync setup[/cyan] first.")
+        console.print("Run [cyan]git-contrib-sync setup[/cyan] first.")
         raise typer.Exit(1)
 
     queue_size = queue.size()

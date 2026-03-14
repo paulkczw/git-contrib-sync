@@ -1,5 +1,5 @@
 """
-GitHub API integration for gh-contrib-sync.
+GitHub API integration for git-contrib-sync.
 """
 import httpx
 from datetime import datetime

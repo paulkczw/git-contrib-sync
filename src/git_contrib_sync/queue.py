@@ -1,5 +1,5 @@
 """
-Queue management for gh-contrib-sync.
+Queue management for git-contrib-sync.
 """
 import json
 import random

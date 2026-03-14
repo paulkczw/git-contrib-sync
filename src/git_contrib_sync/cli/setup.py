@@ -1,5 +1,5 @@
 """
-Setup command for gh-contrib-sync.
+Setup command for git-contrib-sync.
 """
 import typer
 from rich.console import Console
@@ -11,7 +11,7 @@ console = Console()
 
 def setup():
     """Configure github.com credentials and git identity."""
-    console.print("[bold]GitHub Contribution Sync Setup[/bold]\n")
+    console.print("[bold]Git Contribution Sync Setup[/bold]\n")
 
     config = Config()
     config.load()
@@ -19,21 +19,21 @@ def setup():
     console.print("[cyan]Instance Configuration[/cyan]")
 
     config.instance_name = typer.prompt(
-        "Instance name (e.g. company name, used in commit messages)",
+        "Instance name (e.g. codeberg, work-gitlab, used in commit messages)",
         default=config.instance_name,
     )
 
     console.print("\n[cyan]Git Identity (used to filter commits)[/cyan]")
 
     config.git_email = typer.prompt(
-        "Your Git email (as used in GHE commits)",
+        "Your Git email (as used in commits on the source git host)",
         default=config.git_email,
     )
 
-    console.print("\n[cyan]GHE SSH Key (optional, for private repos)[/cyan]")
+    console.print("\n[cyan]SSH Key (optional, for private repos)[/cyan]")
 
     ssh_key = typer.prompt(
-        "Path to SSH key for GHE (leave empty to use default)",
+        "Path to SSH key (leave empty to use default)",
         default=config.ssh_key or "",
     )
     config.ssh_key = ssh_key if ssh_key else None
@@ -59,4 +59,4 @@ def setup():
     config.save()
     console.print("\n[green]\u2713 Configuration saved![/green]")
     console.print(f"  Config: {config.config_file}")
-    console.print("\nNext: Add repos with [cyan]gh-contrib-sync repo add <url>[/cyan]")
+    console.print("\nNext: Add repos with [cyan]git-contrib-sync repo add <url>[/cyan]")

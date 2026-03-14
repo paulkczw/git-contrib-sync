@@ -1,5 +1,5 @@
 """
-Git operations for gh-contrib-sync.
+Git operations for git-contrib-sync.
 """
 import os
 import subprocess

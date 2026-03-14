@@ -1,5 +1,5 @@
 """
-Data models for gh-contrib-sync.
+Data models for git-contrib-sync.
 """
 from dataclasses import dataclass
 from pathlib import Path

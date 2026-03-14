@@ -1,5 +1,5 @@
 """
-Configuration management for gh-contrib-sync.
+Configuration management for git-contrib-sync.
 """
 import hashlib
 import json
@@ -12,7 +12,7 @@ def get_default_config_dir() -> Path:
     """Get the default configuration directory."""
     return Path(
         os.environ.get(
-            "GH_CONTRIB_SYNC_CONFIG", Path.home() / ".config" / "gh-contrib-sync"
+            "GIT_CONTRIB_SYNC_CONFIG", Path.home() / ".config" / "git-contrib-sync"
         )
     )
 

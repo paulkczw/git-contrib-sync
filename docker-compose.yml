@@ -3,31 +3,31 @@ services:
   cli:
     build: .
     volumes:
-      - gh-contrib-sync-config:/root/.config/gh-contrib-sync
-      - gh-contrib-sync-repos:/root/.config/gh-contrib-sync/repos
+      - git-contrib-sync-config:/root/.config/git-contrib-sync
+      - git-contrib-sync-repos:/root/.config/git-contrib-sync/repos
       - ~/.ssh:/root/.ssh:ro
     environment:
-      - GH_CONTRIB_SYNC_CONFIG=/root/.config/gh-contrib-sync
+      - GIT_CONTRIB_SYNC_CONFIG=/root/.config/git-contrib-sync
     # Override to run specific commands:
     # docker compose run cli setup
     # docker compose run cli repo add <url>
     # docker compose run cli sync
     # docker compose run cli queue show
-    entrypoint: ["python", "-m", "gh_contrib_sync"]
+    entrypoint: ["python", "-m", "git_contrib_sync"]
 
   # Cron service - runs sync + queue process at intervals
   cron:
     build: .
     volumes:
-      - gh-contrib-sync-config:/root/.config/gh-contrib-sync
-      - gh-contrib-sync-repos:/root/.config/gh-contrib-sync/repos
+      - git-contrib-sync-config:/root/.config/git-contrib-sync
+      - git-contrib-sync-repos:/root/.config/git-contrib-sync/repos
       - ~/.ssh:/root/.ssh:ro
     environment:
-      - GH_CONTRIB_SYNC_CONFIG=/root/.config/gh-contrib-sync
+      - GIT_CONTRIB_SYNC_CONFIG=/root/.config/git-contrib-sync
       - SYNC_INTERVAL=${SYNC_INTERVAL:-7200}  # Default: 2 hours
-    entrypoint: ["python", "-m", "gh_contrib_sync.cron"]
+    entrypoint: ["python", "-m", "git_contrib_sync.cron"]
     restart: unless-stopped
 
 volumes:
-  gh-contrib-sync-config:
-  gh-contrib-sync-repos:
+  git-contrib-sync-config:
+  git-contrib-sync-repos:

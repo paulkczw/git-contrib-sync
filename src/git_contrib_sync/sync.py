@@ -1,5 +1,5 @@
 """
-Sync service for gh-contrib-sync.
+Sync service for git-contrib-sync.
 """
 from datetime import datetime
 from typing import Callable
@@ -169,7 +169,7 @@ class SyncService:
             self.state.update_last_sync(today)
             self.console.print(f"[green]\u2713 Added {added} commits to queue![/green]")
             self.console.print(f"  Queue size: {self.queue.size()}")
-            self.console.print("\nRun [cyan]gh-contrib-sync queue process[/cyan] to push.")
+            self.console.print("\nRun [cyan]git-contrib-sync queue process[/cyan] to push.")
         else:
             self.console.print("[yellow]No new commits to queue.[/yellow]")
 
@@ -225,7 +225,7 @@ class SyncService:
             self.state.update_last_sync(today)
             self.console.print(f"\n[green]\u2713 Added {added} commits to queue![/green]")
             self.console.print(f"  Queue size: {self.queue.size()}")
-            self.console.print("\nRun [cyan]gh-contrib-sync queue process[/cyan] to push.")
+            self.console.print("\nRun [cyan]git-contrib-sync queue process[/cyan] to push.")
         else:
             self.console.print("[yellow]No new commits to queue.[/yellow]")
 

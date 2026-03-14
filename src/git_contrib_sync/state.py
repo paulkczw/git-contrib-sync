@@ -1,5 +1,5 @@
 """
-Sync state management for gh-contrib-sync.
+Sync state management for git-contrib-sync.
 """
 import json
 from datetime import datetime, timedelta

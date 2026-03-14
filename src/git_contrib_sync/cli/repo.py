@@ -1,5 +1,5 @@
 """
-Repository management commands for gh-contrib-sync.
+Repository management commands for git-contrib-sync.
 """
 import shutil
 
@@ -81,7 +81,7 @@ def repo_list():
 
     if not repos:
         console.print("[yellow]No repos tracked. Add with:[/yellow]")
-        console.print("  gh-contrib-sync repo add <url>")
+        console.print("  git-contrib-sync repo add <url>")
         return
 
     table = Table(title="Tracked Repositories")

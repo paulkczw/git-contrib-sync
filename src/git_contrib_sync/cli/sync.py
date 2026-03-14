@@ -1,5 +1,5 @@
 """
-Sync-related commands for gh-contrib-sync.
+Sync-related commands for git-contrib-sync.
 """
 import shutil
 from datetime import datetime
@@ -27,7 +27,7 @@ def _get_config_or_exit() -> Config:
 
     if missing:
         console.print(f"[red]Missing config: {', '.join(missing)}[/red]")
-        console.print("Run [cyan]gh-contrib-sync setup[/cyan] first.")
+        console.print("Run [cyan]git-contrib-sync setup[/cyan] first.")
         raise typer.Exit(1)
 
     return config
@@ -188,7 +188,7 @@ def backref(
     """
     Reverse lookup: find original repo and commit from anonymized hashes.
 
-    Example: gh-contrib-sync backref de2fba96 f78ae7a7
+    Example: git-contrib-sync backref de2fba96 f78ae7a7
     """
     config = _get_config_or_exit()
     repos = config.repos

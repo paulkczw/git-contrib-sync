@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Cron-like sync daemon for gh-contrib-sync.
+Cron-like sync daemon for git-contrib-sync.
 Runs sync at regular intervals based on real time, not sleep duration.
 """
 import logging
@@ -105,7 +105,7 @@ def run_sync() -> bool:
     try:
         # First, scan for new commits and add to queue
         result = subprocess.run(
-            [sys.executable, "-m", "gh_contrib_sync", "sync"],
+            [sys.executable, "-m", "git_contrib_sync", "sync"],
             capture_output=False,
             text=True,
         )
@@ -116,7 +116,7 @@ def run_sync() -> bool:
 
         # Then process the queue
         result = subprocess.run(
-            [sys.executable, "-m", "gh_contrib_sync", "queue", "process"],
+            [sys.executable, "-m", "git_contrib_sync", "queue", "process"],
             capture_output=False,
             text=True,
         )
@@ -141,7 +141,7 @@ def main():
     interval = int(os.environ.get("SYNC_INTERVAL", 7200))
 
     logger.info("=" * 60)
-    logger.info("gh-contrib-sync cron daemon started")
+    logger.info("git-contrib-sync cron daemon started")
     logger.info(f"Sync interval: {interval}s ({format_duration(interval)})")
     logger.info(f"State file: {CRON_STATE_FILE}")
     logger.info("=" * 60)

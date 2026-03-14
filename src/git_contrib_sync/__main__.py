@@ -1,4 +1,4 @@
-"""Allow running as: python -m gh_contrib_sync"""
+"""Allow running as: python -m git_contrib_sync"""
 from .cli import app
 
 if __name__ == "__main__":
